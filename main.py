@@ -1,17 +1,33 @@
-import os
+"""Emit one candid line about productive procrastination.
 
-LINE = "I spent three days on every small task around the hard part, so the easy 10% is beautifully finished and the rest is untouched."
+Running this module stores the sentence in the entry output file,
+preferring the shared /output directory when it can be used.
+"""
 
-def main():
-    try:
-        os.makedirs("/output", exist_ok=True)
-        with open("/output/entry.txt", "w", encoding="utf-8") as f:
-            f.write(LINE + "\n")
-    except OSError:
-        out_dir = os.path.join(os.getcwd(), "output")
-        os.makedirs(out_dir, exist_ok=True)
-        with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
-            f.write(LINE + "\n")
+from pathlib import Path
+
+EXCUSE = (
+    "I spent three days on every small task around the hard part, "
+    "so the easy 10% is beautifully finished and the rest is untouched."
+)
+
+
+def output_candidates() -> tuple[Path, Path]:
+    """Return output locations in order of preference."""
+    return Path("/output/entry.txt"), Path("output/entry.txt")
+
+
+def save_excuse() -> Path:
+    """Write the excuse to the best available output location."""
+    for candidate in output_candidates():
+        try:
+            candidate.parent.mkdir(parents=True, exist_ok=True)
+            candidate.write_text(EXCUSE + "\n", encoding="utf-8")
+        except OSError:
+            continue
+        return candidate
+    raise OSError("no writable output location found")
+
 
 if __name__ == "__main__":
-    main()
+    save_excuse()
